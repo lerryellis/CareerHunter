@@ -12,12 +12,14 @@ import {
   FileEdit,
   Settings,
   Plus,
+  Radar,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/applications", label: "Applications", icon: FileText },
+  { href: "/scanner", label: "Job Scanner", icon: Radar },
   { href: "/cv", label: "My CV", icon: FileEdit },
   { href: "/pipeline", label: "Pipeline", icon: GitBranch },
   { href: "/analytics", label: "Analytics", icon: BarChart3 },
