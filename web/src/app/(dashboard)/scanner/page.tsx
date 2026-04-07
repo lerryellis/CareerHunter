@@ -30,38 +30,100 @@ interface ScanResult {
   source: string;
 }
 
-// Pre-built search URLs for popular job boards
-const quickSearches = [
-  {
-    name: 'Indeed',
-    buildUrl: (q: string) => `https://www.indeed.com/jobs?q=${encodeURIComponent(q)}`,
-    icon: '🔍',
-  },
-  {
-    name: 'LinkedIn',
-    buildUrl: (q: string) => `https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(q)}`,
-    icon: '💼',
-  },
-  {
-    name: 'Glassdoor',
-    buildUrl: (q: string) => `https://www.glassdoor.com/Job/jobs.htm?sc.keyword=${encodeURIComponent(q)}`,
-    icon: '🏢',
-  },
-  {
-    name: 'RemoteOK',
-    buildUrl: (q: string) => `https://remoteok.com/remote-${q.replace(/\s+/g, '-').toLowerCase()}-jobs`,
-    icon: '🌍',
-  },
-  {
-    name: 'We Work Remotely',
-    buildUrl: (q: string) => `https://weworkremotely.com/remote-jobs/search?term=${encodeURIComponent(q)}`,
-    icon: '🏠',
-  },
-  {
-    name: 'Wellfound',
-    buildUrl: (q: string) => `https://wellfound.com/jobs?q=${encodeURIComponent(q)}`,
-    icon: '🚀',
-  },
+interface JobBoard {
+  name: string;
+  buildUrl: (q: string) => string;
+  category: string;
+}
+
+// Comprehensive job board directory — 60+ boards across all categories
+const jobBoards: JobBoard[] = [
+  // --- Major / General ---
+  { name: 'Indeed', buildUrl: (q) => `https://www.indeed.com/jobs?q=${encodeURIComponent(q)}`, category: 'Major' },
+  { name: 'LinkedIn', buildUrl: (q) => `https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(q)}`, category: 'Major' },
+  { name: 'Glassdoor', buildUrl: (q) => `https://www.glassdoor.com/Job/jobs.htm?sc.keyword=${encodeURIComponent(q)}`, category: 'Major' },
+  { name: 'ZipRecruiter', buildUrl: (q) => `https://www.ziprecruiter.com/jobs-search?search=${encodeURIComponent(q)}`, category: 'Major' },
+  { name: 'Monster', buildUrl: (q) => `https://www.monster.com/jobs/search?q=${encodeURIComponent(q)}`, category: 'Major' },
+  { name: 'CareerBuilder', buildUrl: (q) => `https://www.careerbuilder.com/jobs?keywords=${encodeURIComponent(q)}`, category: 'Major' },
+  { name: 'SimplyHired', buildUrl: (q) => `https://www.simplyhired.com/search?q=${encodeURIComponent(q)}`, category: 'Major' },
+  { name: 'Snagajob', buildUrl: (q) => `https://www.snagajob.com/jobs?q=${encodeURIComponent(q)}`, category: 'Major' },
+  { name: 'Google Jobs', buildUrl: (q) => `https://www.google.com/search?q=${encodeURIComponent(q + ' jobs')}&ibp=htl;jobs`, category: 'Major' },
+
+  // --- Remote Work ---
+  { name: 'RemoteOK', buildUrl: (q) => `https://remoteok.com/remote-${q.replace(/\s+/g, '-').toLowerCase()}-jobs`, category: 'Remote' },
+  { name: 'We Work Remotely', buildUrl: (q) => `https://weworkremotely.com/remote-jobs/search?term=${encodeURIComponent(q)}`, category: 'Remote' },
+  { name: 'FlexJobs', buildUrl: (q) => `https://www.flexjobs.com/search?search=${encodeURIComponent(q)}`, category: 'Remote' },
+  { name: 'Remote.co', buildUrl: (q) => `https://remote.co/remote-jobs/search/?search_keywords=${encodeURIComponent(q)}`, category: 'Remote' },
+  { name: 'Remotive', buildUrl: (q) => `https://remotive.com/remote-jobs?query=${encodeURIComponent(q)}`, category: 'Remote' },
+  { name: 'DailyRemote', buildUrl: (q) => `https://dailyremote.com/remote-jobs?search=${encodeURIComponent(q)}`, category: 'Remote' },
+  { name: 'Jobspresso', buildUrl: (q) => `https://jobspresso.co/?s=${encodeURIComponent(q)}`, category: 'Remote' },
+  { name: 'NoDesk', buildUrl: (q) => `https://nodesk.co/remote-jobs/?search=${encodeURIComponent(q)}`, category: 'Remote' },
+  { name: 'Dynamite Jobs', buildUrl: (q) => `https://dynamitejobs.com/remote-jobs?search=${encodeURIComponent(q)}`, category: 'Remote' },
+  { name: 'Just Remote', buildUrl: (q) => `https://justremote.co/remote-jobs?search=${encodeURIComponent(q)}`, category: 'Remote' },
+  { name: 'Virtual Vocations', buildUrl: (q) => `https://www.virtualvocations.com/jobs?keyword=${encodeURIComponent(q)}`, category: 'Remote' },
+  { name: 'Himalayas', buildUrl: (q) => `https://himalayas.app/jobs?q=${encodeURIComponent(q)}`, category: 'Remote' },
+  { name: 'PowerToFly', buildUrl: (q) => `https://powertofly.com/jobs/?search=${encodeURIComponent(q)}`, category: 'Remote' },
+  { name: 'Working Nomads', buildUrl: (q) => `https://www.workingnomads.com/jobs?query=${encodeURIComponent(q)}`, category: 'Remote' },
+  { name: 'Remote Leaf', buildUrl: (q) => `https://remoteleaf.com/jobs?q=${encodeURIComponent(q)}`, category: 'Remote' },
+
+  // --- Tech & Engineering ---
+  { name: 'Wellfound', buildUrl: (q) => `https://wellfound.com/jobs?q=${encodeURIComponent(q)}`, category: 'Tech' },
+  { name: 'Dice', buildUrl: (q) => `https://www.dice.com/jobs?q=${encodeURIComponent(q)}`, category: 'Tech' },
+  { name: 'Stack Overflow Jobs', buildUrl: (q) => `https://stackoverflow.com/jobs?q=${encodeURIComponent(q)}`, category: 'Tech' },
+  { name: 'GitHub Jobs', buildUrl: (q) => `https://github.com/search?q=${encodeURIComponent(q)}&type=issues&label=job`, category: 'Tech' },
+  { name: 'Hacker News Jobs', buildUrl: (q) => `https://hn.algolia.com/?dateRange=pastMonth&page=0&prefix=true&query=${encodeURIComponent(q)}&sort=byDate&tags=job`, category: 'Tech' },
+  { name: 'Otta', buildUrl: (q) => `https://otta.com/jobs?search=${encodeURIComponent(q)}`, category: 'Tech' },
+  { name: 'Cord', buildUrl: (q) => `https://cord.co/jobs?search=${encodeURIComponent(q)}`, category: 'Tech' },
+  { name: 'CrawlJobs', buildUrl: (q) => `https://crawljobs.com/jobs?q=${encodeURIComponent(q)}`, category: 'Tech' },
+  { name: 'Geek Ladder', buildUrl: (q) => `https://geekadder.com/search?q=${encodeURIComponent(q)}`, category: 'Tech' },
+  { name: 'The SaaS Jobs', buildUrl: (q) => `https://thesaasjobs.com/?s=${encodeURIComponent(q)}`, category: 'Tech' },
+  { name: 'AI Jobs', buildUrl: (q) => `https://aijobs.net/?q=${encodeURIComponent(q)}`, category: 'Tech' },
+
+  // --- Freelance ---
+  { name: 'Upwork', buildUrl: (q) => `https://www.upwork.com/nx/search/jobs/?q=${encodeURIComponent(q)}`, category: 'Freelance' },
+  { name: 'Freelancer', buildUrl: (q) => `https://www.freelancer.com/jobs/${q.replace(/\s+/g, '-').toLowerCase()}/`, category: 'Freelance' },
+  { name: 'Toptal', buildUrl: (q) => `https://www.toptal.com/freelance-jobs?q=${encodeURIComponent(q)}`, category: 'Freelance' },
+  { name: 'Fiverr', buildUrl: (q) => `https://www.fiverr.com/search/gigs?query=${encodeURIComponent(q)}`, category: 'Freelance' },
+  { name: 'PeoplePerHour', buildUrl: (q) => `https://www.peopleperhour.com/freelance-jobs?keyword=${encodeURIComponent(q)}`, category: 'Freelance' },
+  { name: 'Truelancer', buildUrl: (q) => `https://www.truelancer.com/freelance-jobs?q=${encodeURIComponent(q)}`, category: 'Freelance' },
+  { name: 'Guru', buildUrl: (q) => `https://www.guru.com/d/jobs/q/${encodeURIComponent(q)}/`, category: 'Freelance' },
+
+  // --- Creative & Design ---
+  { name: 'Dribbble', buildUrl: (q) => `https://dribbble.com/jobs?keyword=${encodeURIComponent(q)}`, category: 'Creative' },
+  { name: 'Behance', buildUrl: (q) => `https://www.behance.net/joblist?search=${encodeURIComponent(q)}`, category: 'Creative' },
+  { name: 'Mediabistro', buildUrl: (q) => `https://www.mediabistro.com/jobs/search?q=${encodeURIComponent(q)}`, category: 'Creative' },
+  { name: 'Krop', buildUrl: (q) => `https://www.krop.com/creative-jobs/?search=${encodeURIComponent(q)}`, category: 'Creative' },
+
+  // --- Non-Tech / Entry-Level ---
+  { name: 'Idealist', buildUrl: (q) => `https://www.idealist.org/en/jobs?q=${encodeURIComponent(q)}`, category: 'Non-Tech' },
+  { name: 'DiversityJobs', buildUrl: (q) => `https://www.diversityjobs.com/jobs?q=${encodeURIComponent(q)}`, category: 'Non-Tech' },
+  { name: 'College Recruiter', buildUrl: (q) => `https://www.collegerecruiter.com/search?q=${encodeURIComponent(q)}`, category: 'Non-Tech' },
+  { name: 'USAJobs (Gov)', buildUrl: (q) => `https://www.usajobs.gov/Search/Results?k=${encodeURIComponent(q)}`, category: 'Non-Tech' },
+  { name: 'Handshake', buildUrl: (q) => `https://app.joinhandshake.com/stu/postings?search_term=${encodeURIComponent(q)}`, category: 'Non-Tech' },
+  { name: 'Poached Jobs', buildUrl: (q) => `https://poachedjobs.com/jobs?search=${encodeURIComponent(q)}`, category: 'Non-Tech' },
+
+  // --- International ---
+  { name: 'Xpat Jobs', buildUrl: (q) => `https://xpatjobs.com/jobs?q=${encodeURIComponent(q)}`, category: 'International' },
+  { name: 'Global Jobs', buildUrl: (q) => `https://www.globaljobs.org/search?q=${encodeURIComponent(q)}`, category: 'International' },
+  { name: 'EuroJobs', buildUrl: (q) => `https://eurojobs.com/search?q=${encodeURIComponent(q)}`, category: 'International' },
+  { name: 'Naukri (India)', buildUrl: (q) => `https://www.naukri.com/${q.replace(/\s+/g, '-').toLowerCase()}-jobs`, category: 'International' },
+  { name: 'SEEK (APAC)', buildUrl: (q) => `https://www.seek.com.au/${q.replace(/\s+/g, '-').toLowerCase()}-jobs`, category: 'International' },
+  { name: 'Pnet (Africa)', buildUrl: (q) => `https://www.pnet.co.za/jobs?Keywords=${encodeURIComponent(q)}`, category: 'International' },
+  { name: 'Bayt (Middle East)', buildUrl: (q) => `https://www.bayt.com/en/jobs/?keyword=${encodeURIComponent(q)}`, category: 'International' },
+  { name: 'JobStreet (Asia)', buildUrl: (q) => `https://www.jobstreet.com/jobs?q=${encodeURIComponent(q)}`, category: 'International' },
+  { name: 'Reed (UK)', buildUrl: (q) => `https://www.reed.co.uk/jobs/${q.replace(/\s+/g, '-').toLowerCase()}`, category: 'International' },
+  { name: 'Totaljobs (UK)', buildUrl: (q) => `https://www.totaljobs.com/jobs/${q.replace(/\s+/g, '-').toLowerCase()}`, category: 'International' },
+  { name: 'EURES (EU)', buildUrl: (q) => `https://eures.europa.eu/eures-services/eures-job-search_en?keyword=${encodeURIComponent(q)}`, category: 'International' },
+];
+
+const categories = [
+  { key: 'Major', label: 'Major Job Boards', icon: '🔍' },
+  { key: 'Remote', label: 'Remote Work', icon: '🏠' },
+  { key: 'Tech', label: 'Tech & Startups', icon: '💻' },
+  { key: 'Freelance', label: 'Freelance', icon: '✍️' },
+  { key: 'Creative', label: 'Creative & Design', icon: '🎨' },
+  { key: 'Non-Tech', label: 'Non-Tech & Entry-Level', icon: '🏢' },
+  { key: 'International', label: 'International', icon: '🌍' },
 ];
 
 export default function ScannerPage() {
@@ -211,47 +273,44 @@ export default function ScannerPage() {
         </CardContent>
       </Card>
 
-      {/* Quick Search Buttons */}
+      {/* Job Board Directory */}
       {keyword && (
-        <div>
-          <p className="mb-2 text-sm font-medium" style={{ color: colors.subtext0 }}>
-            Quick scan popular boards for &quot;{keyword}&quot;:
+        <div className="space-y-4">
+          <p className="text-sm font-medium" style={{ color: colors.subtext0 }}>
+            Search {jobBoards.length}+ job boards for &quot;{keyword}&quot;:
           </p>
-          <div className="flex flex-wrap gap-2">
-            {quickSearches.map((qs) => (
-              <button
-                key={qs.name}
-                onClick={() => {
-                  const builtUrl = qs.buildUrl(keyword);
-                  setUrl(builtUrl);
-                  handleScan(builtUrl);
-                }}
-                disabled={loading}
-                className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition-colors hover:opacity-80 disabled:opacity-50"
-                style={{ backgroundColor: `${colors.surface0}`, color: colors.text, border: `1px solid ${colors.surface1}` }}
-              >
-                <span>{qs.icon}</span>
-                {qs.name}
-              </button>
-            ))}
-          </div>
-          <p className="mt-2 text-xs" style={{ color: colors.overlay0 }}>
-            Or open directly:
-            {' '}
-            {quickSearches.map((qs, i) => (
-              <span key={qs.name}>
-                <a
-                  href={qs.buildUrl(keyword)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline hover:opacity-80"
-                  style={{ color: colors.blue }}
-                >
-                  {qs.name}
-                </a>
-                {i < quickSearches.length - 1 ? ' · ' : ''}
-              </span>
-            ))}
+          {categories.map((cat) => {
+            const boards = jobBoards.filter((b) => b.category === cat.key);
+            return (
+              <div key={cat.key}>
+                <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide" style={{ color: colors.overlay1 }}>
+                  <span>{cat.icon}</span> {cat.label}
+                  <span style={{ color: colors.overlay0 }}>({boards.length})</span>
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {boards.map((board) => (
+                    <a
+                      key={board.name}
+                      href={board.buildUrl(keyword)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-lg px-2.5 py-1 text-xs font-medium transition-colors hover:opacity-80"
+                      style={{
+                        backgroundColor: colors.surface0,
+                        color: colors.text,
+                        border: `1px solid ${colors.surface1}`,
+                      }}
+                    >
+                      {board.name}
+                      <ExternalLink className="ml-1 inline h-2.5 w-2.5 opacity-50" />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+          <p className="text-xs" style={{ color: colors.overlay0 }}>
+            Click any board to open it with your search. Use &quot;Scan for Jobs&quot; above to scrape a specific page.
           </p>
         </div>
       )}
@@ -360,11 +419,11 @@ export default function ScannerPage() {
             <CardTitle className="text-sm" style={{ color: colors.subtext1 }}>Tips</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2 text-xs" style={{ color: colors.overlay1 }}>
-            <p>1. Enter a role keyword like &quot;customer support&quot; or &quot;frontend engineer&quot;</p>
-            <p>2. Use the quick scan buttons to search popular job boards instantly</p>
-            <p>3. Or paste any company careers page URL directly (e.g. https://company.com/careers)</p>
-            <p>4. Click &quot;Track&quot; to save a job to your applications tracker</p>
-            <p>5. Some sites block automated scanning — use the direct links to open them in your browser</p>
+            <p>1. Enter a role keyword like &quot;customer support&quot;, &quot;data entry&quot;, or &quot;product manager&quot;</p>
+            <p>2. 60+ job boards appear organized by category — click any to open with your search</p>
+            <p>3. Covers: Major boards, Remote, Tech, Freelance, Creative, Non-Tech, and International (India, Africa, UK, EU, Asia, Middle East)</p>
+            <p>4. Or paste any careers page URL and click &quot;Scan&quot; to extract matching jobs</p>
+            <p>5. Click &quot;Track&quot; to save a job to your applications tracker</p>
           </CardContent>
         </Card>
       )}
