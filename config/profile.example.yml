@@ -1,0 +1,73 @@
+# CareerHunter Profile Configuration
+# Copy this to config/profile.yml and fill in your details
+
+candidate:
+  name: "Your Name"
+  email: "your@email.com"
+  phone: "+1-XXX-XXX-XXXX"
+  location: "City, Country"
+  linkedin: "https://linkedin.com/in/your-profile"
+  github: "https://github.com/your-username"
+  website: "https://your-site.com"
+
+target_roles:
+  primary:
+    - "Senior Software Engineer"
+    - "Staff Engineer"
+    - "Engineering Manager"
+  archetypes:
+    - name: "LLMOps"
+      fit: "high"
+    - name: "Agentic"
+      fit: "high"
+    - name: "Technical PM"
+      fit: "medium"
+    - name: "Solutions Architect"
+      fit: "medium"
+    - name: "Forward Deployed"
+      fit: "low"
+    - name: "Transformation"
+      fit: "low"
+
+narrative:
+  headline: "Your one-line professional headline"
+  exit_story: "Brief explanation of why you're looking for new opportunities"
+  superpowers:
+    - "Superpower 1 — brief description"
+    - "Superpower 2 — brief description"
+    - "Superpower 3 — brief description"
+  proof_points:
+    - metric: "Metric or achievement"
+      context: "Where and when this happened"
+    - metric: "Another metric"
+      context: "Context"
+
+compensation:
+  target_min: 150000
+  target_max: 220000
+  currency: "USD"
+  includes_equity: true
+  absolute_minimum: 130000
+
+location:
+  country: "United States"
+  timezone: "America/New_York"
+  visa_required: false
+  open_to_relocation: false
+  remote_preference: "remote-first"  # remote-first, hybrid, flexible, on-site
+  max_onsite_days: 2
+
+lifestyle:
+  deal_breakers:
+    - "No fully on-site roles"
+    - "No roles requiring >50% travel"
+  preferred_company_size: "50-500"  # startup, 50-500, 500-5000, enterprise
+  culture_signals:
+    positive:
+      - "Engineering-driven culture"
+      - "Open source contributions"
+      - "Strong mentorship programs"
+    negative:
+      - "Move fast and break things"
+      - "We work hard, play hard"
+      - "Flat hierarchy (often means no structure)"

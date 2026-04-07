@@ -1,0 +1,66 @@
+# Canonical application states
+# Used by normalize-statuses.mjs and dashboard
+
+states:
+  - name: evaluated
+    description: "Job has been evaluated but not yet applied to"
+    aliases:
+      - evaluada
+      - reviewed
+      - assessed
+
+  - name: applied
+    description: "Application has been submitted"
+    aliases:
+      - aplicado
+      - enviada
+      - aplicada
+      - sent
+      - submitted
+
+  - name: responded
+    description: "Company has responded to the application"
+    aliases:
+      - respondido
+      - reply
+      - acknowledged
+
+  - name: interview
+    description: "Interview process is active"
+    aliases:
+      - entrevista
+      - screening
+      - "phone screen"
+      - onsite
+
+  - name: offer
+    description: "Received a job offer"
+    aliases:
+      - oferta
+      - offered
+
+  - name: rejected
+    description: "Application was rejected"
+    aliases:
+      - rechazado
+      - rechazada
+      - declined
+      - passed
+
+  - name: discarded
+    description: "User decided not to pursue this opportunity"
+    aliases:
+      - descartado
+      - descartada
+      - cerrada
+      - cancelada
+      - closed
+      - withdrawn
+
+  - name: skip
+    description: "Flagged for monitoring but not actively pursuing"
+    aliases:
+      - no_aplicar
+      - monitor
+      - watching
+      - maybe

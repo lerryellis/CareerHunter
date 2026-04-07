@@ -1,0 +1,21 @@
+{
+  "name": "career-hunter",
+  "version": "1.0.0",
+  "description": "AI-powered job search automation pipeline built on Claude Code",
+  "type": "module",
+  "scripts": {
+    "doctor": "node doctor.mjs",
+    "verify": "node verify-pipeline.mjs",
+    "normalize": "node normalize-statuses.mjs",
+    "dedup": "node dedup-tracker.mjs",
+    "merge": "node merge-tracker.mjs",
+    "pdf": "node generate-pdf.mjs",
+    "sync-check": "node cv-sync-check.mjs",
+    "test": "node test-all.mjs"
+  },
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "playwright": "^1.58.1"
+  }
+}

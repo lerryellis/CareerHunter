@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{NAME}} — CV</title>
+  <style>
+    /* Self-hosted fonts */
+    @font-face {
+      font-family: 'Space Grotesk';
+      src: url('./fonts/space-grotesk-latin.woff2') format('woff2');
+      font-weight: 600;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Space Grotesk';
+      src: url('./fonts/space-grotesk-latin-ext.woff2') format('woff2');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'DM Sans';
+      src: url('./fonts/dm-sans-latin.woff2') format('woff2');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'DM Sans';
+      src: url('./fonts/dm-sans-latin-ext.woff2') format('woff2');
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    /* CSS Custom Properties */
+    :root {
+      --color-primary: hsl(187, 74%, 32%);
+      --color-accent: hsl(270, 70%, 45%);
+      --color-text: #1a1a1a;
+      --color-text-secondary: #4a4a4a;
+      --color-border: #d0d0d0;
+      --color-bg: #ffffff;
+      --font-heading: 'Space Grotesk', 'Segoe UI', sans-serif;
+      --font-body: 'DM Sans', 'Segoe UI', sans-serif;
+    }
+
+    /* Reset & Base */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 10.5pt;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    body {
+      font-family: var(--font-body);
+      font-weight: 400;
+      color: var(--color-text);
+      background: var(--color-bg);
+      line-height: 1.45;
+      padding: 0.6in;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 0.3in;
+      padding-bottom: 0.15in;
+      border-bottom: 2px solid var(--color-primary);
+    }
+
+    .header h1 {
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 22pt;
+      color: var(--color-primary);
+      letter-spacing: -0.02em;
+      margin-bottom: 4pt;
+    }
+
+    .contact-row {
+      font-size: 9pt;
+      color: var(--color-text-secondary);
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6pt 14pt;
+    }
+
+    .contact-row a {
+      color: var(--color-text-secondary);
+      text-decoration: none;
+    }
+
+    .contact-row span::before {
+      content: "";
+    }
+
+    /* Sections */
+    .section {
+      margin-bottom: 0.2in;
+    }
+
+    .section h2 {
+      font-family: var(--font-heading);
+      font-weight: 600;
+      font-size: 12pt;
+      color: var(--color-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-bottom: 1px solid var(--color-border);
+      padding-bottom: 2pt;
+      margin-bottom: 6pt;
+    }
+
+    /* Professional Summary */
+    .summary p {
+      font-size: 10pt;
+      line-height: 1.5;
+      color: var(--color-text);
+    }
+
+    /* Experience Entries */
+    .entry {
+      margin-bottom: 10pt;
+    }
+
+    .entry-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 2pt;
+    }
+
+    .entry-title {
+      font-family: var(--font-heading);
+      font-weight: 600;
+      font-size: 10.5pt;
+      color: var(--color-text);
+    }
+
+    .entry-meta {
+      font-size: 9pt;
+      color: var(--color-text-secondary);
+    }
+
+    .entry-subtitle {
+      font-size: 9.5pt;
+      color: var(--color-accent);
+      font-weight: 500;
+      margin-bottom: 2pt;
+    }
+
+    .entry ul {
+      list-style: disc;
+      margin-left: 16pt;
+      font-size: 10pt;
+    }
+
+    .entry li {
+      margin-bottom: 2pt;
+      line-height: 1.4;
+    }
+
+    /* Skills Grid */
+    .skills-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4pt 16pt;
+      font-size: 10pt;
+    }
+
+    .skill-category {
+      margin-bottom: 4pt;
+    }
+
+    .skill-category strong {
+      font-weight: 500;
+      color: var(--color-primary);
+    }
+
+    /* Certifications & Projects */
+    .cert-item, .project-item {
+      margin-bottom: 4pt;
+      font-size: 10pt;
+    }
+
+    .cert-item strong, .project-item strong {
+      font-weight: 500;
+    }
+
+    .project-item .project-desc {
+      color: var(--color-text-secondary);
+      font-size: 9.5pt;
+    }
+
+    /* Print Styles */
+    @media print {
+      @page {
+        size: {{PAPER_FORMAT}};
+        margin: 0;
+      }
+
+      body {
+        padding: 0.6in;
+      }
+
+      .section, .entry {
+        break-inside: avoid;
+      }
+
+      a {
+        color: var(--color-text-secondary) !important;
+        text-decoration: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <h1>{{NAME}}</h1>
+    <div class="contact-row">
+      <span>{{EMAIL}}</span>
+      <span>{{PHONE}}</span>
+      <span>{{LOCATION}}</span>
+      <span><a href="{{LINKEDIN}}">LinkedIn</a></span>
+      <span><a href="{{GITHUB}}">GitHub</a></span>
+      <span><a href="{{WEBSITE}}">{{WEBSITE}}</a></span>
+    </div>
+  </header>
+
+  <section class="section summary">
+    <h2>Professional Summary</h2>
+    <p>{{SUMMARY}}</p>
+  </section>
+
+  <section class="section">
+    <h2>Work Experience</h2>
+    {{EXPERIENCE}}
+  </section>
+
+  <section class="section">
+    <h2>Education</h2>
+    {{EDUCATION}}
+  </section>
+
+  <section class="section">
+    <h2>Skills</h2>
+    <div class="skills-grid">
+      {{SKILLS}}
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Certifications</h2>
+    {{CERTIFICATIONS}}
+  </section>
+
+  <section class="section">
+    <h2>Projects</h2>
+    {{PROJECTS}}
+  </section>
+
+</body>
+</html>

@@ -1,0 +1,220 @@
+# CareerHunter Portal Scanner Configuration
+# Copy this to portals.yml and customize for your job search
+
+title_filter:
+  positive_keywords:
+    - AI
+    - ML
+    - "Machine Learning"
+    - LLM
+    - NLP
+    - "Natural Language"
+    - Agent
+    - "Platform Engineer"
+    - Backend
+    - "Full Stack"
+    - Infrastructure
+    - "Data Engineer"
+    - "Applied Scientist"
+    - "Research Engineer"
+    - "Solutions Engineer"
+    - "Technical Account Manager"
+    - "Developer Experience"
+    - DevRel
+    - "Staff Engineer"
+    - "Principal Engineer"
+    - "Engineering Manager"
+    - "Head of Engineering"
+    - "VP Engineering"
+    - "Director of Engineering"
+    - CTO
+    - "Applied AI"
+    - MLOps
+    - GenAI
+    - "Generative AI"
+    - Retrieval
+    - RAG
+    - "Fine-tuning"
+    - "Model Serving"
+    - Inference
+    - Orchestration
+    - Autonomous
+    - Agentic
+
+  negative_keywords:
+    - Junior
+    - Intern
+    - .NET
+    - Java
+    - Crypto
+    - Blockchain
+    - Web3
+    - iOS
+    - Android
+    - Mobile
+    - QA
+    - "Quality Assurance"
+    - Sales
+    - Marketing
+    - Legal
+    - Finance
+    - HR
+    - Recruiter
+
+  seniority_boost:
+    - Senior
+    - Staff
+    - Principal
+    - Lead
+    - Head
+    - Director
+    - VP
+
+search_queries:
+  - "site:jobs.ashbyhq.com AI OR ML OR LLM engineer"
+  - "site:boards.greenhouse.io AI OR machine learning engineer"
+  - "site:jobs.lever.co AI OR ML OR platform engineer"
+  - "site:wellfound.com AI OR ML engineer remote"
+  - "site:jobs.ashbyhq.com applied AI OR agents OR LLMOps"
+  - "site:boards.greenhouse.io generative AI OR NLP engineer"
+  - "site:jobs.lever.co staff OR senior AI engineer"
+  - "site:apply.workable.com AI OR ML engineer"
+  - "site:jobs.ashbyhq.com head of AI OR director engineering"
+  - "site:boards.greenhouse.io MLOps OR infrastructure engineer"
+
+tracked_companies:
+  # --- AI Labs ---
+  - name: Anthropic
+    careers_url: "https://www.anthropic.com/careers"
+    platform: ashby
+    notes: "Claude maker, top priority"
+
+  - name: OpenAI
+    careers_url: "https://openai.com/careers/search"
+    platform: custom
+    notes: "GPT maker"
+
+  - name: Mistral
+    careers_url: "https://mistral.ai/careers"
+    platform: custom
+    notes: "European AI lab"
+
+  - name: Cohere
+    careers_url: "https://cohere.com/careers"
+    platform: greenhouse
+    notes: "Enterprise LLMs"
+
+  - name: LangChain
+    careers_url: "https://www.langchain.com/careers"
+    platform: ashby
+    notes: "LLM orchestration framework"
+
+  - name: Pinecone
+    careers_url: "https://www.pinecone.io/careers"
+    platform: greenhouse
+    notes: "Vector database"
+
+  # --- Voice / Audio AI ---
+  - name: ElevenLabs
+    careers_url: "https://elevenlabs.io/careers"
+    platform: ashby
+    notes: "Voice AI"
+
+  - name: Deepgram
+    careers_url: "https://deepgram.com/company/careers"
+    platform: greenhouse
+    notes: "Speech recognition"
+
+  - name: Hume AI
+    careers_url: "https://www.hume.ai/careers"
+    platform: ashby
+    notes: "Emotion AI"
+
+  - name: Vapi
+    careers_url: "https://vapi.ai/careers"
+    platform: ashby
+    notes: "Voice AI agents"
+
+  # --- Platforms ---
+  - name: Retool
+    careers_url: "https://retool.com/careers"
+    platform: greenhouse
+    notes: "Internal tools platform"
+
+  - name: Vercel
+    careers_url: "https://vercel.com/careers"
+    platform: greenhouse
+    notes: "Frontend deployment platform"
+
+  - name: Supabase
+    careers_url: "https://supabase.com/careers"
+    platform: ashby
+    notes: "Open source Firebase alternative"
+
+  - name: Temporal
+    careers_url: "https://temporal.io/careers"
+    platform: greenhouse
+    notes: "Workflow orchestration"
+
+  - name: Airtable
+    careers_url: "https://airtable.com/careers"
+    platform: greenhouse
+    notes: "No-code database platform"
+
+  - name: Glean
+    careers_url: "https://www.glean.com/careers"
+    platform: greenhouse
+    notes: "Enterprise AI search"
+
+  # --- Enterprise ---
+  - name: Salesforce
+    careers_url: "https://careers.salesforce.com"
+    platform: custom
+    notes: "Einstein AI platform"
+
+  - name: Twilio
+    careers_url: "https://www.twilio.com/company/jobs"
+    platform: greenhouse
+    notes: "Communications API"
+
+  - name: Gong
+    careers_url: "https://www.gong.io/careers"
+    platform: greenhouse
+    notes: "Revenue intelligence"
+
+  - name: Dialpad
+    careers_url: "https://www.dialpad.com/careers"
+    platform: greenhouse
+    notes: "AI communications"
+
+  # --- Observability / Data ---
+  - name: Datadog
+    careers_url: "https://careers.datadoghq.com"
+    platform: greenhouse
+    notes: "Monitoring platform"
+
+  - name: Arize
+    careers_url: "https://arize.com/careers"
+    platform: greenhouse
+    notes: "ML observability"
+
+  - name: "Weights & Biases"
+    careers_url: "https://wandb.ai/careers"
+    platform: greenhouse
+    notes: "ML experiment tracking"
+
+  # --- European ---
+  - name: Factorial
+    careers_url: "https://factorialhr.com/careers"
+    platform: greenhouse
+    notes: "HR platform, Barcelona"
+
+  - name: Attio
+    careers_url: "https://attio.com/careers"
+    platform: ashby
+    notes: "CRM, London"
+
+  - name: Tinybird
+    careers_url: "https://www.tinybird.co/careers"
+    platform: greenhouse
+    notes: "Real-time analytics, Madrid"
