@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { colors } from '@/lib/constants';
 import {
@@ -133,6 +133,12 @@ export default function ScannerPage() {
   const [results, setResults] = useState<ScanResult | null>(null);
   const [error, setError] = useState('');
   const [savedJobs, setSavedJobs] = useState<Set<string>>(new Set());
+  const [cvSuggestions, setCvSuggestions] = useState<string[]>([]);
+  const [loadingSuggestions, setLoadingSuggestions] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  // Fix hydration mismatch — only enable interactive state after mount
+  useEffect(() => { setMounted(true); }, []);
 
   async function handleScan(scanUrl?: string) {
     const targetUrl = scanUrl || url;
@@ -193,17 +199,74 @@ export default function ScannerPage() {
     }
   }
 
+  async function handleSuggestFromCv() {
+    setLoadingSuggestions(true);
+    setCvSuggestions([]);
+    try {
+      const res = await fetch('/api/cv/suggest');
+      const data = await res.json();
+      if (data.suggestions && data.suggestions.length > 0) {
+        setCvSuggestions(data.suggestions);
+      } else {
+        setError(data.message || 'No suggestions found. Add more detail to your CV.');
+      }
+    } catch {
+      setError('Failed to analyze CV.');
+    } finally {
+      setLoadingSuggestions(false);
+    }
+  }
+
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold" style={{ color: colors.text }}>
-          Job Scanner
-        </h1>
-        <p className="text-sm" style={{ color: colors.overlay1 }}>
-          Point to any job board, filter by role, and save matches to your tracker
-        </p>
+      <div className="flex items-start justify-between">
+        <div>
+          <h1 className="text-2xl font-bold" style={{ color: colors.text }}>
+            Job Scanner
+          </h1>
+          <p className="text-sm" style={{ color: colors.overlay1 }}>
+            Point to any job board, filter by role, and save matches to your tracker
+          </p>
+        </div>
+        <button
+          onClick={handleSuggestFromCv}
+          disabled={loadingSuggestions}
+          className="flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors hover:opacity-80 disabled:opacity-50"
+          style={{ backgroundColor: colors.mauve, color: colors.crust }}
+        >
+          {loadingSuggestions ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+          Suggest Jobs from My CV
+        </button>
       </div>
+
+      {/* CV Suggestions */}
+      {cvSuggestions.length > 0 && (
+        <div
+          className="rounded-lg p-4"
+          style={{ backgroundColor: `${colors.mauve}10`, border: `1px solid ${colors.mauve}30` }}
+        >
+          <p className="mb-2 text-sm font-medium" style={{ color: colors.mauve }}>
+            <Sparkles className="mr-1 inline h-4 w-4" />
+            Based on your CV, try searching for:
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {cvSuggestions.map((suggestion) => (
+              <button
+                key={suggestion}
+                onClick={() => {
+                  setKeyword(suggestion);
+                  setCvSuggestions([]);
+                }}
+                className="rounded-lg px-3 py-1.5 text-sm font-medium transition-colors hover:opacity-80"
+                style={{ backgroundColor: colors.mauve, color: colors.crust }}
+              >
+                {suggestion}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Search Form */}
       <Card style={{ backgroundColor: colors.mantle, borderColor: colors.surface1 }}>
@@ -258,7 +321,7 @@ export default function ScannerPage() {
             {/* Scan Button */}
             <button
               onClick={() => handleScan()}
-              disabled={loading || !keyword}
+              disabled={!mounted || loading || !keyword}
               className="flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium transition-colors disabled:opacity-50"
               style={{ backgroundColor: colors.blue, color: colors.crust }}
             >
