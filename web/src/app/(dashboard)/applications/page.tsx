@@ -2,10 +2,11 @@
 
 import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { Application } from '@/types/database';
+import Link from 'next/link';
+import { Application, ApplicationStatus } from '@/types/database';
 import { sampleApplications } from '@/lib/sample-data';
 import { filterTabs, statusColors, getScoreColor, archetypeColors, colors } from '@/lib/constants';
-import { StatusBadge } from '@/components/applications/status-badge';
+import { StatusSelect } from '@/components/applications/status-select';
 import { ScoreBadge } from '@/components/applications/score-badge';
 import { ArchetypeBadge } from '@/components/applications/archetype-badge';
 import {
@@ -16,7 +17,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Search, ArrowUpDown, ArrowUp, ArrowDown, Check } from 'lucide-react';
+import { Search, ArrowUpDown, ArrowUp, ArrowDown, Check, Plus } from 'lucide-react';
 
 type SortKey = 'number' | 'date' | 'company' | 'role' | 'score' | 'status' | 'archetype' | 'has_pdf' | 'notes';
 type SortDir = 'asc' | 'desc';
@@ -128,14 +129,21 @@ const columns: { key: SortKey; label: string; className?: string }[] = [
 
 export default function ApplicationsPage() {
   const router = useRouter();
+  const [applications, setApplications] = useState<Application[]>(sampleApplications);
   const [activeTab, setActiveTab] = useState('all');
   const [search, setSearch] = useState('');
   const [sortKey, setSortKey] = useState<SortKey>('number');
   const [sortDir, setSortDir] = useState<SortDir>('desc');
 
+  function handleStatusUpdate(appId: number, newStatus: ApplicationStatus) {
+    setApplications((prev) =>
+      prev.map((a) => (a.id === appId ? { ...a, status: newStatus } : a))
+    );
+  }
+
   const filtered = useMemo(
-    () => getFilteredApplications(sampleApplications, activeTab, search),
-    [activeTab, search]
+    () => getFilteredApplications(applications, activeTab, search),
+    [applications, activeTab, search]
   );
 
   const sorted = useMemo(
@@ -166,19 +174,28 @@ export default function ApplicationsPage() {
   return (
     <div className="space-y-6">
       {/* Page Title */}
-      <div>
-        <h1 className="text-2xl font-bold" style={{ color: colors.text }}>
-          Applications
-        </h1>
-        <p className="text-sm" style={{ color: colors.overlay1 }}>
-          Track and manage your job applications
-        </p>
+      <div className="flex items-start justify-between">
+        <div>
+          <h1 className="text-2xl font-bold" style={{ color: colors.text }}>
+            Applications
+          </h1>
+          <p className="text-sm" style={{ color: colors.overlay1 }}>
+            Track and manage your job applications
+          </p>
+        </div>
+        <Link
+          href="/applications/new"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/80"
+        >
+          <Plus className="h-3.5 w-3.5" />
+          Add Application
+        </Link>
       </div>
 
       {/* Filter Tabs */}
       <div className="flex flex-wrap gap-2">
         {filterTabs.map((tab) => {
-          const count = getTabCount(sampleApplications, tab.key);
+          const count = getTabCount(applications, tab.key);
           const isActive = activeTab === tab.key;
           return (
             <button
@@ -292,7 +309,11 @@ export default function ApplicationsPage() {
                     <ScoreBadge score={app.score} />
                   </TableCell>
                   <TableCell>
-                    <StatusBadge status={app.status} />
+                    <StatusSelect
+                      applicationId={app.id}
+                      currentStatus={app.status}
+                      onUpdate={(newStatus) => handleStatusUpdate(app.id, newStatus)}
+                    />
                   </TableCell>
                   <TableCell>
                     <ArchetypeBadge archetype={app.archetype} />

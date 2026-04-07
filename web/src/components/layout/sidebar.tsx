@@ -9,15 +9,20 @@ import {
   GitBranch,
   BarChart3,
   BookOpen,
+  FileEdit,
+  Settings,
+  Plus,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/applications", label: "Applications", icon: FileText },
+  { href: "/cv", label: "My CV", icon: FileEdit },
   { href: "/pipeline", label: "Pipeline", icon: GitBranch },
   { href: "/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/guide", label: "Guide", icon: BookOpen },
+  { href: "/settings", label: "Settings", icon: Settings },
 ];
 
 export function Sidebar() {
@@ -33,6 +38,17 @@ export function Sidebar() {
         <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-lg font-semibold text-transparent">
           CareerHunter
         </span>
+      </div>
+
+      {/* Add Application */}
+      <div className="px-3 pb-2">
+        <Link
+          href="/applications/new"
+          className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/80"
+        >
+          <Plus className="h-3.5 w-3.5" />
+          Add Application
+        </Link>
       </div>
 
       {/* Navigation */}
