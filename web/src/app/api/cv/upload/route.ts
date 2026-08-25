@@ -1,11 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import mammoth from 'mammoth';
+import { requireUser } from '@/lib/auth';
 
 export const maxDuration = 30;
 
 const MAX_SIZE = 10 * 1024 * 1024;
 
 export async function POST(request: NextRequest) {
+  const { user } = await requireUser();
+  if (!user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
     const formData = await request.formData();
     const file = formData.get('file') as File | null;

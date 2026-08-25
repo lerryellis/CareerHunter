@@ -15,6 +15,7 @@ import {
   Radar,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { UserMenu } from "@/components/layout/user-menu";
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -82,6 +83,9 @@ export function Sidebar() {
           );
         })}
       </nav>
+
+      {/* User */}
+      <UserMenu />
 
       {/* Footer */}
       <div className="border-t border-border px-5 py-4">

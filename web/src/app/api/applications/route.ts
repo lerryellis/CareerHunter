@@ -1,13 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { requireUser } from '@/lib/auth';
 
 export async function GET() {
-  try {
-    const supabase = await createClient();
+  const { user, supabase } = await requireUser();
+  if (!user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
 
+  try {
     const { data, error } = await supabase
       .from('applications')
       .select('*')
+      .eq('user_id', user.id)
       .order('number', { ascending: false });
 
     if (error) {
@@ -15,7 +19,7 @@ export async function GET() {
     }
 
     return NextResponse.json(data);
-  } catch (err) {
+  } catch {
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }
@@ -24,8 +28,12 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const { user, supabase } = await requireUser();
+  if (!user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
-    const supabase = await createClient();
     const body = await request.json();
 
     const { company, role, url, notes, status, score, archetype } = body;
@@ -37,10 +45,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Get the current max number to auto-assign the next one
+    // Get this user's current max number to auto-assign the next one
     const { data: maxRow, error: maxError } = await supabase
       .from('applications')
       .select('number')
+      .eq('user_id', user.id)
       .order('number', { ascending: false })
       .limit(1)
       .single();
@@ -55,6 +64,7 @@ export async function POST(request: NextRequest) {
     const { data, error } = await supabase
       .from('applications')
       .insert({
+        user_id: user.id,
         number: nextNumber,
         company,
         role,
@@ -73,7 +83,7 @@ export async function POST(request: NextRequest) {
     }
 
     return NextResponse.json(data, { status: 201 });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }

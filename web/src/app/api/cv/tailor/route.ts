@@ -1,9 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { callAi } from '@/lib/ai';
+import { requireUser } from '@/lib/auth';
 
 export const maxDuration = 30;
 
 export async function POST(request: NextRequest) {
+  const { user } = await requireUser();
+  if (!user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
     const body = await request.json();
     const { cv, jobDescription, jobTitle, company } = body;

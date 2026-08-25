@@ -1,14 +1,18 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { requireUser } from '@/lib/auth';
 
 export async function GET() {
-  try {
-    const supabase = await createClient();
+  const { user, supabase } = await requireUser();
+  if (!user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
 
+  try {
     // Load CV from user_data
     const { data } = await supabase
       .from('user_data')
       .select('value')
+      .eq('user_id', user.id)
       .eq('key', 'cv')
       .single();
 

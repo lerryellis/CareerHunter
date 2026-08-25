@@ -1,13 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { requireUser } from '@/lib/auth';
 
-// This route requires a `user_data` table in Supabase:
-//
-// CREATE TABLE IF NOT EXISTS user_data (
-//   key TEXT PRIMARY KEY,
-//   value TEXT,
-//   updated_at TIMESTAMPTZ DEFAULT NOW()
-// );
+// Requires the `user_data` table (see supabase/migrations) scoped per user
+// via a (user_id, key) unique constraint + RLS.
 
 const DEFAULT_PROFILE = {
   name: '',
@@ -21,19 +16,28 @@ const DEFAULT_PROFILE = {
 };
 
 export async function GET() {
-  try {
-    const supabase = await createClient();
+  const { user, supabase } = await requireUser();
+  if (!user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
 
+  try {
     const { data, error } = await supabase
       .from('user_data')
       .select('value')
+      .eq('user_id', user.id)
       .eq('key', 'profile')
       .single();
 
     if (error) {
-      // Table doesn't exist or no row found -- return defaults
+      // No row found yet for this user -- return defaults, pre-filled with
+      // whatever we know from their auth account.
       if (error.code === 'PGRST116' || error.code === '42P01') {
-        return NextResponse.json(DEFAULT_PROFILE);
+        return NextResponse.json({
+          ...DEFAULT_PROFILE,
+          name: (user.user_metadata?.full_name as string | undefined) ?? '',
+          email: user.email ?? '',
+        });
       }
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
@@ -44,23 +48,28 @@ export async function GET() {
     } catch {
       return NextResponse.json(DEFAULT_PROFILE);
     }
-  } catch (err) {
+  } catch {
     return NextResponse.json(DEFAULT_PROFILE);
   }
 }
 
 export async function POST(request: NextRequest) {
+  const { user, supabase } = await requireUser();
+  if (!user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
-    const supabase = await createClient();
     const body = await request.json();
 
     const { error } = await supabase.from('user_data').upsert(
       {
+        user_id: user.id,
         key: 'profile',
         value: JSON.stringify(body),
         updated_at: new Date().toISOString(),
       },
-      { onConflict: 'key' }
+      { onConflict: 'user_id,key' }
     );
 
     if (error) {
@@ -68,7 +77,7 @@ export async function POST(request: NextRequest) {
     }
 
     return NextResponse.json({ success: true });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }

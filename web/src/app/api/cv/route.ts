@@ -1,26 +1,25 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { requireUser } from '@/lib/auth';
 
-// This route requires a `user_data` table in Supabase:
-//
-// CREATE TABLE IF NOT EXISTS user_data (
-//   key TEXT PRIMARY KEY,
-//   value TEXT,
-//   updated_at TIMESTAMPTZ DEFAULT NOW()
-// );
+// Requires the `user_data` table (see supabase/migrations) scoped per user
+// via a (user_id, key) unique constraint + RLS.
 
 export async function GET() {
-  try {
-    const supabase = await createClient();
+  const { user, supabase } = await requireUser();
+  if (!user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
 
+  try {
     const { data, error } = await supabase
       .from('user_data')
       .select('value')
+      .eq('user_id', user.id)
       .eq('key', 'cv')
       .single();
 
     if (error) {
-      // Table doesn't exist or no row found -- return empty content
+      // No row found yet for this user -- return empty content
       if (error.code === 'PGRST116' || error.code === '42P01') {
         return NextResponse.json({ content: '' });
       }
@@ -28,16 +27,19 @@ export async function GET() {
     }
 
     return NextResponse.json({ content: data?.value ?? '' });
-  } catch (err) {
+  } catch {
     return NextResponse.json({ content: '' });
   }
 }
 
 export async function POST(request: NextRequest) {
-  try {
-    const supabase = await createClient();
-    const body = await request.json();
+  const { user, supabase } = await requireUser();
+  if (!user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
 
+  try {
+    const body = await request.json();
     const { content } = body;
 
     if (typeof content !== 'string') {
@@ -49,11 +51,12 @@ export async function POST(request: NextRequest) {
 
     const { error } = await supabase.from('user_data').upsert(
       {
+        user_id: user.id,
         key: 'cv',
         value: content,
         updated_at: new Date().toISOString(),
       },
-      { onConflict: 'key' }
+      { onConflict: 'user_id,key' }
     );
 
     if (error) {
@@ -61,7 +64,7 @@ export async function POST(request: NextRequest) {
     }
 
     return NextResponse.json({ success: true });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }

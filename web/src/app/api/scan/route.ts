@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireUser } from '@/lib/auth';
 
 export const maxDuration = 30;
 
@@ -78,6 +79,11 @@ function extractJobs(html: string, baseUrl: string, keyword: string): JobResult[
 }
 
 export async function POST(request: NextRequest) {
+  const { user } = await requireUser();
+  if (!user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
     const body = await request.json();
     const { url, keyword } = body;

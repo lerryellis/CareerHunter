@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { requireUser } from '@/lib/auth';
 import type { ApplicationStatus } from '@/types/database';
 
 const VALID_STATUSES: ApplicationStatus[] = [
@@ -17,9 +17,13 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const { user, supabase } = await requireUser();
+  if (!user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
     const { id } = await params;
-    const supabase = await createClient();
     const body = await request.json();
 
     const { status } = body;
@@ -44,6 +48,7 @@ export async function PATCH(
       .from('applications')
       .update({ status })
       .eq('id', id)
+      .eq('user_id', user.id)
       .select()
       .single();
 
@@ -58,7 +63,7 @@ export async function PATCH(
     }
 
     return NextResponse.json(data);
-  } catch (err) {
+  } catch {
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }
