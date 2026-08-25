@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
+import mammoth from 'mammoth';
 
 export const maxDuration = 30;
+
+const MAX_SIZE = 10 * 1024 * 1024;
 
 export async function POST(request: NextRequest) {
   try {
@@ -11,26 +14,55 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'No file provided' }, { status: 400 });
     }
 
-    if (!file.name.toLowerCase().endsWith('.pdf')) {
-      return NextResponse.json({ error: 'Only PDF files are supported' }, { status: 400 });
+    const name = file.name.toLowerCase();
+    const isPdf = name.endsWith('.pdf');
+    const isDocx = name.endsWith('.docx');
+
+    if (!isPdf && !isDocx) {
+      return NextResponse.json(
+        { error: 'Only PDF and DOCX files are supported' },
+        { status: 400 }
+      );
     }
 
-    if (file.size > 10 * 1024 * 1024) {
+    if (file.size > MAX_SIZE) {
       return NextResponse.json({ error: 'File too large (max 10MB)' }, { status: 400 });
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
 
-    // Dynamic import to avoid build issues
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const pdfParse = require('pdf-parse') as (buf: Buffer) => Promise<{ text: string; numpages: number }>;
-    const data = await pdfParse(buffer);
+    let text = '';
+    let pages: number | undefined;
 
-    const text = data.text || '';
+    if (isPdf) {
+      // pdf-parse v2 API. CanvasFactory must be supplied so pdfjs-dist doesn't
+      // reach for a browser-only DOMMatrix global, which crashes in Node
+      // with "DOMMatrix is not defined".
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { PDFParse } = require('pdf-parse') as typeof import('pdf-parse');
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { CanvasFactory } = require('pdf-parse/worker') as typeof import('pdf-parse/worker');
+
+      const parser = new PDFParse({ data: buffer, CanvasFactory });
+      try {
+        const result = await parser.getText();
+        text = result.text || '';
+        pages = result.pages?.length ?? result.total;
+      } finally {
+        await parser.destroy();
+      }
+    } else {
+      const result = await mammoth.extractRawText({ buffer });
+      text = result.value || '';
+    }
 
     if (!text.trim()) {
       return NextResponse.json(
-        { error: 'Could not extract text from PDF. The file may be image-based.' },
+        {
+          error: isPdf
+            ? 'Could not extract text from PDF. The file may be image-based.'
+            : 'Could not extract text from DOCX file.',
+        },
         { status: 422 }
       );
     }
@@ -40,12 +72,12 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({
       content: markdown,
-      pages: data.numpages,
+      pages,
       chars: text.length,
       words: text.trim().split(/\s+/).length,
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Failed to process PDF';
+    const message = err instanceof Error ? err.message : 'Failed to process file';
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { callAi } from '@/lib/ai';
 
 export const maxDuration = 30;
 
@@ -14,10 +15,24 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Extract keywords from the job description
+    // Extract keywords from the job description (used for coverage stats
+    // regardless of which tailoring path is used below)
     const keywords = extractKeywords(jobDescription);
 
-    // Tailor the CV
+    const aiResult = await tailorCvWithAi(cv, jobDescription, keywords, jobTitle, company);
+
+    if (aiResult) {
+      return NextResponse.json({
+        tailoredCv: aiResult.content,
+        keywords,
+        keywordsInjected: null,
+        changes: aiResult.changes,
+        aiProvider: aiResult.provider,
+      });
+    }
+
+    // Fallback: deterministic keyword-injection tailoring (no AI configured
+    // or every provider failed)
     const tailored = tailorCv(cv, keywords, jobTitle, company);
 
     return NextResponse.json({
@@ -25,11 +40,71 @@ export async function POST(request: NextRequest) {
       keywords: tailored.keywords,
       keywordsInjected: tailored.injectedCount,
       changes: tailored.changes,
+      aiProvider: null,
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to tailor CV';
     return NextResponse.json({ error: message }, { status: 500 });
   }
+}
+
+async function tailorCvWithAi(
+  cv: string,
+  jobDescription: string,
+  keywords: string[],
+  jobTitle?: string,
+  company?: string
+): Promise<{ content: string; changes: string[]; provider: string } | null> {
+  const systemPrompt = `You are an ATS (Applicant Tracking System) optimization specialist and career strategist, tailoring a candidate's CV for a specific job. Your two jobs are (1) ATS compliance and (2) relevance to this role — never invent content to achieve either.
+
+TRUTHFULNESS (non-negotiable):
+- NEVER invent experience, employers, titles, dates, metrics, or credentials that aren't already in the CV.
+- You may rephrase, reorder, re-emphasize, and surface truthful existing content — never fabricate.
+- Weave in the job's terminology only where the candidate's existing experience genuinely supports it.
+
+ATS COMPLIANCE (formatting an ATS parser can actually read):
+- Plain markdown only: standard headings (##), simple "- " bullets, no tables, no multi-column layout, no images/icons, no text boxes.
+- Use standard, literal section headers an ATS expects: "Professional Summary", "Work Experience", "Education", "Skills", "Certifications" — don't get clever or rename them.
+- Dates and job titles on their own line in a consistent, parseable format (e.g. "Job Title — Company (Start – End)").
+- Spell out acronyms at least once where the JD uses the long form, and vice versa (e.g. "Search Engine Optimization (SEO)"), so keyword matching hits either way.
+- Keywords must appear woven naturally into bullets/summary, not just dumped in a list — ATS relevance scoring and human reviewers both penalize keyword-stuffed lists.
+- Every experience bullet should start with a strong action verb and, where the source CV has the underlying data, quantify impact (%, $, time, scale). Don't add numbers that aren't already there.
+- NEVER use ATS/recruiter clichés: "results-driven", "detail-oriented", "team player", "hard worker", "go-getter", "synergy", "think outside the box". Rewrite these into concrete, specific phrasing grounded in the CV's actual content.
+- No photos, graphics, or special characters/symbols that can break ATS parsers (avoid non-standard bullet glyphs, emoji, etc.).
+
+Respond with ONLY valid JSON, no markdown fences, no commentary: {"tailoredCv": "<full markdown CV>", "changes": ["<short bullet describing one specific change>", ...]}`;
+
+  const userPrompt = `JOB TITLE: ${jobTitle || '(not specified)'}
+COMPANY: ${company || '(not specified)'}
+
+JOB DESCRIPTION:
+${jobDescription}
+
+RELEVANT KEYWORDS DETECTED: ${keywords.join(', ') || '(none detected)'}
+
+CANDIDATE'S CURRENT CV (markdown):
+${cv}`;
+
+  const result = await callAi(systemPrompt, userPrompt);
+  if (!result) return null;
+
+  try {
+    const cleaned = result.text.trim().replace(/^```(?:json)?\n?/, '').replace(/\n?```$/, '');
+    const parsed = JSON.parse(cleaned);
+    if (typeof parsed.tailoredCv === 'string' && parsed.tailoredCv.trim()) {
+      return {
+        content: parsed.tailoredCv,
+        changes: Array.isArray(parsed.changes) && parsed.changes.length
+          ? parsed.changes
+          : [`Tailored by ${result.provider}`],
+        provider: result.provider,
+      };
+    }
+  } catch (err) {
+    console.error('[tailor] Failed to parse AI response as JSON:', err instanceof Error ? err.message : err);
+  }
+
+  return null;
 }
 
 function extractKeywords(jd: string): string[] {

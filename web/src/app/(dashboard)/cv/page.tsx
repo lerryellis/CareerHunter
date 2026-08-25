@@ -80,11 +80,17 @@ export default function CvPage() {
   const [company, setCompany] = useState('');
   const [tailorResult, setTailorResult] = useState<{
     keywords: string[];
-    keywordsInjected: number;
+    keywordsInjected: number | null;
     changes: string[];
+    aiProvider: string | null;
   } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const [mounted, setMounted] = useState(false);
+
+  // Fix hydration mismatch — only enable interactive state after mount
+  useEffect(() => { setMounted(true); }, []);
 
   const showToast = useCallback((message: string, type: ToastType) => {
     setToast({ message, type });
@@ -142,14 +148,15 @@ export default function CvPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        showToast(data.error || 'Failed to parse PDF', 'error');
+        showToast(data.error || 'Failed to parse file', 'error');
         return;
       }
 
       setContent(data.content);
-      showToast(`PDF imported: ${data.words} words from ${data.pages} page(s). Review and save.`, 'success');
+      const pageInfo = data.pages ? ` from ${data.pages} page(s)` : '';
+      showToast(`CV imported: ${data.words} words${pageInfo}. Review and save.`, 'success');
     } catch {
-      showToast('Failed to upload PDF.', 'error');
+      showToast('Failed to upload CV.', 'error');
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -192,8 +199,14 @@ export default function CvPage() {
         keywords: data.keywords,
         keywordsInjected: data.keywordsInjected,
         changes: data.changes,
+        aiProvider: data.aiProvider ?? null,
       });
-      showToast('CV tailored! Review changes below.', 'success');
+      showToast(
+        data.aiProvider
+          ? `CV tailored with ${data.aiProvider}! Review changes below.`
+          : 'CV tailored (rule-based — no AI provider configured). Review changes below.',
+        'success'
+      );
     } catch {
       showToast('Failed to tailor CV.', 'error');
     } finally {
@@ -250,18 +263,18 @@ export default function CvPage() {
             My CV
           </h1>
           <p className="mt-1 text-sm" style={{ color: colors.overlay1 }}>
-            Upload a PDF, edit in markdown, tailor for a job, and download as PDF
+            Upload a PDF or DOCX, edit in markdown, tailor for a job, and download as PDF
           </p>
         </div>
         <div className="flex gap-2">
-          {/* Upload PDF */}
+          {/* Upload PDF/DOCX */}
           <input
             ref={fileInputRef}
             type="file"
-            accept=".pdf"
+            accept=".pdf,.docx"
             onChange={handleUpload}
             className="hidden"
-            aria-label="Upload PDF CV"
+            aria-label="Upload PDF or DOCX CV"
           />
           <Button
             variant="outline"
@@ -273,7 +286,7 @@ export default function CvPage() {
             ) : (
               <Upload className="h-4 w-4" />
             )}
-            Upload PDF
+            Upload CV
           </Button>
 
           {/* Download */}
@@ -283,7 +296,7 @@ export default function CvPage() {
           </Button>
 
           {/* Save */}
-          <Button onClick={handleSave} disabled={isSaving || isLoading}>
+          <Button onClick={handleSave} disabled={!mounted || isSaving || isLoading}>
             {isSaving ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
@@ -409,6 +422,7 @@ export default function CvPage() {
                 <p className="text-sm font-medium" style={{ color: colors.green }}>
                   <CheckCircle className="mr-1 inline h-4 w-4" />
                   CV tailored with {tailorResult.changes.length} changes
+                  {tailorResult.aiProvider ? ` (via ${tailorResult.aiProvider})` : ' (rule-based)'}
                 </p>
                 <div className="space-y-1">
                   {tailorResult.changes.map((change, i) => (
