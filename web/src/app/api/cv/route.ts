@@ -13,7 +13,7 @@ export async function GET() {
   try {
     const { data, error } = await supabase
       .from('user_data')
-      .select('value')
+      .select('value, updated_at')
       .eq('user_id', user.id)
       .eq('key', 'cv')
       .single();
@@ -21,12 +21,12 @@ export async function GET() {
     if (error) {
       // No row found yet for this user -- return empty content
       if (error.code === 'PGRST116' || error.code === '42P01') {
-        return NextResponse.json({ content: '' });
+        return NextResponse.json({ content: '', updatedAt: null });
       }
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    return NextResponse.json({ content: data?.value ?? '' });
+    return NextResponse.json({ content: data?.value ?? '', updatedAt: data?.updated_at ?? null });
   } catch {
     return NextResponse.json({ content: '' });
   }

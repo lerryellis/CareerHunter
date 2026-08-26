@@ -10,9 +10,10 @@ interface StatusSelectProps {
   applicationId: number;
   currentStatus: ApplicationStatus;
   onUpdate: (newStatus: ApplicationStatus) => void;
+  onError?: (message: string) => void;
 }
 
-export function StatusSelect({ applicationId, currentStatus, onUpdate }: StatusSelectProps) {
+export function StatusSelect({ applicationId, currentStatus, onUpdate, onError }: StatusSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -42,12 +43,14 @@ export function StatusSelect({ applicationId, currentStatus, onUpdate }: StatusS
       });
 
       if (!res.ok) {
-        throw new Error('Failed to update status');
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || 'Failed to update status');
       }
 
       onUpdate(status);
     } catch (err) {
       console.error('Status update failed:', err);
+      onError?.(err instanceof Error ? err.message : 'Failed to update status.');
     } finally {
       setIsLoading(false);
       setIsOpen(false);

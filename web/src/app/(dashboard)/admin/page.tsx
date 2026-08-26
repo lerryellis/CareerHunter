@@ -81,7 +81,10 @@ export default function AdminPage() {
     }
   }
 
-  async function handleRemove(id: string) {
+  async function handleRemove(id: string, email: string) {
+    if (!window.confirm(`Remove ${email}? This deletes their account and all their saved data. This can't be undone.`)) {
+      return;
+    }
     setError(null);
     setRemovingId(id);
     try {
@@ -212,7 +215,7 @@ export default function AdminPage() {
                   <Button
                     variant="destructive"
                     size="sm"
-                    onClick={() => handleRemove(u.id)}
+                    onClick={() => handleRemove(u.id, u.email)}
                     disabled={removingId === u.id}
                   >
                     {removingId === u.id ? (

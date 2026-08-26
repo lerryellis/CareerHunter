@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireUser } from '@/lib/auth';
+import { assertPublicHttpUrl } from '@/lib/url-safety';
 
 export const maxDuration = 30;
 
@@ -93,6 +94,13 @@ export async function POST(request: NextRequest) {
         { error: 'Both url and keyword are required' },
         { status: 400 }
       );
+    }
+
+    try {
+      await assertPublicHttpUrl(url);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Invalid URL';
+      return NextResponse.json({ error: message }, { status: 400 });
     }
 
     // Fetch the page

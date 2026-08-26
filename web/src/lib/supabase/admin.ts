@@ -1,4 +1,4 @@
-import { createClient as createSupabaseClient } from '@supabase/supabase-js';
+import { createClient as createSupabaseClient, type User } from '@supabase/supabase-js';
 
 /**
  * Service-role Supabase client — bypasses RLS entirely. Server-side only:
@@ -19,4 +19,22 @@ export function createAdminClient() {
   return createSupabaseClient(url, serviceRoleKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
+}
+
+/**
+ * admin.auth.admin.listUsers() defaults to page 1 / 50 users and silently
+ * truncates past that — this walks every page so callers (the admin panel,
+ * the sync route's email lookup) see the full user list regardless of
+ * how many accounts exist.
+ */
+export async function listAllUsers(admin: ReturnType<typeof createAdminClient>): Promise<User[]> {
+  const perPage = 200;
+  const all: User[] = [];
+  for (let page = 1; ; page++) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage });
+    if (error) throw new Error(error.message);
+    all.push(...data.users);
+    if (data.users.length < perPage) break;
+  }
+  return all;
 }

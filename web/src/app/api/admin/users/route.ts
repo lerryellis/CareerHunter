@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin, isAdminEmail } from '@/lib/auth';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient, listAllUsers } from '@/lib/supabase/admin';
 
 export async function GET() {
   const { user, isAdmin } = await requireAdmin();
@@ -13,13 +13,9 @@ export async function GET() {
 
   try {
     const admin = createAdminClient();
-    const { data, error } = await admin.auth.admin.listUsers();
+    const allUsers = await listAllUsers(admin);
 
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
-    }
-
-    const users = data.users.map((u) => ({
+    const users = allUsers.map((u) => ({
       id: u.id,
       email: u.email,
       created_at: u.created_at,

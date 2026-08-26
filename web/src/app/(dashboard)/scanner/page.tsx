@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { colors } from '@/lib/constants';
 import {
@@ -14,6 +14,8 @@ import {
   Building,
   Sparkles,
   AlertCircle,
+  Upload,
+  FileText,
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -137,8 +139,67 @@ export default function ScannerPage() {
   const [loadingSuggestions, setLoadingSuggestions] = useState(false);
   const [mounted, setMounted] = useState(false);
 
+  // Which CV (if any) is on file for this account, so we can remind the
+  // user what's about to be used before running a CV-dependent task, and
+  // offer an inline upload when there isn't one yet.
+  const [cvStatus, setCvStatus] = useState<{ hasCv: boolean; updatedAt: string | null } | null>(null);
+  const [isUploadingCv, setIsUploadingCv] = useState(false);
+  const cvFileInputRef = useRef<HTMLInputElement>(null);
+
   // Fix hydration mismatch — only enable interactive state after mount
   useEffect(() => { setMounted(true); }, []);
+
+  useEffect(() => {
+    async function loadCvStatus() {
+      try {
+        const res = await fetch('/api/cv');
+        if (!res.ok) return;
+        const data = await res.json();
+        setCvStatus({ hasCv: !!data.content?.trim(), updatedAt: data.updatedAt ?? null });
+      } catch {
+        // leave cvStatus null — treated as "unknown", not "missing"
+      }
+    }
+    loadCvStatus();
+  }, []);
+
+  async function handleCvFileSelected(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploadingCv(true);
+    setError('');
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const parseRes = await fetch('/api/cv/upload', { method: 'POST', body: formData });
+      const parsed = await parseRes.json();
+      if (!parseRes.ok) {
+        setError(parsed.error || 'Failed to parse CV file.');
+        return;
+      }
+
+      const saveRes = await fetch('/api/cv', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: parsed.content }),
+      });
+      if (!saveRes.ok) {
+        setError('Parsed your CV but failed to save it — try again.');
+        return;
+      }
+
+      setCvStatus({ hasCv: true, updatedAt: new Date().toISOString() });
+      // Go straight into what the user was trying to do.
+      await handleSuggestFromCv();
+    } catch {
+      setError('Failed to upload CV.');
+    } finally {
+      setIsUploadingCv(false);
+      if (cvFileInputRef.current) cvFileInputRef.current.value = '';
+    }
+  }
 
   async function handleScan(scanUrl?: string) {
     const targetUrl = scanUrl || url;
@@ -193,13 +254,23 @@ export default function ScannerPage() {
 
       if (res.ok) {
         setSavedJobs(prev => new Set(prev).add(job.url));
+      } else {
+        const data = await res.json().catch(() => ({}));
+        setError(data.error || 'Failed to save this job — try again.');
       }
     } catch {
-      // silently fail
+      setError('Failed to save this job — try again.');
     }
   }
 
   async function handleSuggestFromCv() {
+    // No CV on file yet — don't just tell the user to go elsewhere, let
+    // them upload it right here.
+    if (cvStatus && !cvStatus.hasCv) {
+      cvFileInputRef.current?.click();
+      return;
+    }
+
     setLoadingSuggestions(true);
     setCvSuggestions([]);
     try {
@@ -229,15 +300,56 @@ export default function ScannerPage() {
             Point to any job board, filter by role, and save matches to your tracker
           </p>
         </div>
-        <button
-          onClick={handleSuggestFromCv}
-          disabled={loadingSuggestions}
-          className="flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors hover:opacity-80 disabled:opacity-50"
-          style={{ backgroundColor: colors.mauve, color: colors.crust }}
-        >
-          {loadingSuggestions ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-          Suggest Jobs from My CV
-        </button>
+        <div className="flex flex-col items-end gap-1.5">
+          <input
+            ref={cvFileInputRef}
+            type="file"
+            accept=".pdf,.docx"
+            onChange={handleCvFileSelected}
+            className="hidden"
+            aria-label="Upload CV"
+          />
+          <button
+            onClick={handleSuggestFromCv}
+            disabled={loadingSuggestions || isUploadingCv}
+            className="flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors hover:opacity-80 disabled:opacity-50"
+            style={{ backgroundColor: colors.mauve, color: colors.crust }}
+          >
+            {loadingSuggestions || isUploadingCv ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : cvStatus?.hasCv ? (
+              <Sparkles className="h-4 w-4" />
+            ) : (
+              <Upload className="h-4 w-4" />
+            )}
+            {isUploadingCv
+              ? 'Uploading CV…'
+              : cvStatus?.hasCv
+                ? 'Suggest Jobs from My CV'
+                : 'Upload CV to Suggest Jobs'}
+          </button>
+
+          {/* Remind the user which CV is about to be used before they rely
+              on it, and let them swap it out right here if it's not the
+              one they want. */}
+          {cvStatus?.hasCv && (
+            <p className="flex items-center gap-1 text-xs" style={{ color: colors.overlay1 }}>
+              <FileText className="h-3 w-3" />
+              Using your CV saved{' '}
+              {cvStatus.updatedAt
+                ? `on ${new Date(cvStatus.updatedAt).toLocaleDateString()}`
+                : 'previously'}
+              {' · '}
+              <button
+                onClick={() => cvFileInputRef.current?.click()}
+                className="underline hover:opacity-80"
+                disabled={isUploadingCv}
+              >
+                not this one?
+              </button>
+            </p>
+          )}
+        </div>
       </div>
 
       {/* CV Suggestions */}

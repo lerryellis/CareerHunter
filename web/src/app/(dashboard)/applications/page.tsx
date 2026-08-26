@@ -1,10 +1,9 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Application, ApplicationStatus } from '@/types/database';
-import { sampleApplications } from '@/lib/sample-data';
 import { filterTabs, statusColors, getScoreColor, archetypeColors, colors } from '@/lib/constants';
 import { StatusSelect } from '@/components/applications/status-select';
 import { ScoreBadge } from '@/components/applications/score-badge';
@@ -17,7 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Search, ArrowUpDown, ArrowUp, ArrowDown, Check, Plus } from 'lucide-react';
+import { Search, ArrowUpDown, ArrowUp, ArrowDown, Check, Plus, Loader2 } from 'lucide-react';
 
 type SortKey = 'number' | 'date' | 'company' | 'role' | 'score' | 'status' | 'archetype' | 'has_pdf' | 'notes';
 type SortDir = 'asc' | 'desc';
@@ -129,11 +128,35 @@ const columns: { key: SortKey; label: string; className?: string }[] = [
 
 export default function ApplicationsPage() {
   const router = useRouter();
-  const [applications, setApplications] = useState<Application[]>(sampleApplications);
+  const [applications, setApplications] = useState<Application[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState('all');
   const [search, setSearch] = useState('');
   const [sortKey, setSortKey] = useState<SortKey>('number');
   const [sortDir, setSortDir] = useState<SortDir>('desc');
+
+  useEffect(() => {
+    async function loadApplications() {
+      setIsLoading(true);
+      setLoadError(null);
+      try {
+        const res = await fetch('/api/applications');
+        const data = await res.json();
+        if (!res.ok) {
+          setLoadError(data.error || 'Failed to load applications.');
+          return;
+        }
+        setApplications(data);
+      } catch {
+        setLoadError('Failed to load applications.');
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    loadApplications();
+  }, []);
 
   function handleStatusUpdate(appId: number, newStatus: ApplicationStatus) {
     setApplications((prev) =>
@@ -191,6 +214,15 @@ export default function ApplicationsPage() {
           Add Application
         </Link>
       </div>
+
+      {actionError && (
+        <div
+          className="rounded-lg p-3 text-sm"
+          style={{ backgroundColor: `${colors.red}15`, color: colors.red }}
+        >
+          {actionError}
+        </div>
+      )}
 
       {/* Filter Tabs */}
       <div className="flex flex-wrap gap-2">
@@ -269,7 +301,23 @@ export default function ApplicationsPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {sorted.length === 0 ? (
+            {isLoading ? (
+              <TableRow>
+                <TableCell colSpan={columns.length} className="py-12 text-center">
+                  <Loader2 className="mx-auto h-5 w-5 animate-spin" style={{ color: colors.overlay1 }} />
+                </TableCell>
+              </TableRow>
+            ) : loadError ? (
+              <TableRow>
+                <TableCell
+                  colSpan={columns.length}
+                  className="py-12 text-center text-sm"
+                  style={{ color: colors.red }}
+                >
+                  {loadError}
+                </TableCell>
+              </TableRow>
+            ) : sorted.length === 0 ? (
               <TableRow>
                 <TableCell
                   colSpan={columns.length}
@@ -313,6 +361,7 @@ export default function ApplicationsPage() {
                       applicationId={app.id}
                       currentStatus={app.status}
                       onUpdate={(newStatus) => handleStatusUpdate(app.id, newStatus)}
+                      onError={setActionError}
                     />
                   </TableCell>
                   <TableCell>

@@ -39,15 +39,23 @@ export async function updateSession(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';
     url.searchParams.set('next', pathname);
-    return NextResponse.redirect(url);
+    // Copy any cookies getUser() just refreshed onto the redirect — a
+    // brand-new NextResponse.redirect() here would otherwise drop them,
+    // leaving the browser holding a stale/expiring token.
+    return withCookies(NextResponse.redirect(url), supabaseResponse);
   }
 
   if (user && (pathname === '/login' || pathname === '/signup')) {
     const url = request.nextUrl.clone();
     url.pathname = '/dashboard';
     url.search = '';
-    return NextResponse.redirect(url);
+    return withCookies(NextResponse.redirect(url), supabaseResponse);
   }
 
   return supabaseResponse;
+}
+
+function withCookies(response: NextResponse, source: NextResponse): NextResponse {
+  source.cookies.getAll().forEach((cookie) => response.cookies.set(cookie));
+  return response;
 }

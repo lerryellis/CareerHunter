@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireUser } from '@/lib/auth';
+import { parseNumericId } from '@/lib/validation';
 import type { ApplicationStatus } from '@/types/database';
 
 const VALID_STATUSES: ApplicationStatus[] = [
@@ -22,8 +23,13 @@ export async function PATCH(
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
+  const { id: rawId } = await params;
+  const id = parseNumericId(rawId);
+  if (id === null) {
+    return NextResponse.json({ error: 'Invalid application id' }, { status: 400 });
+  }
+
   try {
-    const { id } = await params;
     const body = await request.json();
 
     const { status } = body;
