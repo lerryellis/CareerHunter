@@ -47,7 +47,15 @@ export async function POST(request: NextRequest) {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const { PDFParse } = require('pdf-parse') as typeof import('pdf-parse');
       // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const { CanvasFactory } = require('pdf-parse/worker') as typeof import('pdf-parse/worker');
+      const { CanvasFactory, getPath } = require('pdf-parse/worker') as typeof import('pdf-parse/worker');
+
+      // On Vercel, Next's file tracer doesn't always follow pdf-parse's
+      // internal worker resolution, causing "Setting up fake worker
+      // failed: Cannot find module .../pdf.worker.mjs" in production.
+      // Pointing PDFParse at the resolved worker path explicitly works
+      // around it (see outputFileTracingIncludes in next.config.ts, which
+      // makes sure the file is actually bundled into the function).
+      PDFParse.setWorker(getPath());
 
       const parser = new PDFParse({ data: buffer, CanvasFactory });
       try {
