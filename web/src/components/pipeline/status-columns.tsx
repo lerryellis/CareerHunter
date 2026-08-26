@@ -69,7 +69,7 @@ export function StatusColumns({ applications }: StatusColumnsProps) {
                   : colors.overlay0;
 
                 return (
-                  <Card key={app.id} className="border-surface1 bg-ctp-mantle">
+                  <Card key={app.id} className="border-border bg-card">
                     <CardContent className="p-3">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0 flex-1">

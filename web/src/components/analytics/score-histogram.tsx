@@ -55,7 +55,7 @@ export function ScoreHistogram({ applications }: ScoreHistogramProps) {
 
   if (scored.length === 0) {
     return (
-      <Card className="border-surface1 bg-ctp-mantle">
+      <Card className="border-border bg-card">
         <CardHeader>
           <CardTitle style={{ color: colors.text }}>Score Distribution</CardTitle>
         </CardHeader>
@@ -69,7 +69,7 @@ export function ScoreHistogram({ applications }: ScoreHistogramProps) {
   }
 
   return (
-    <Card className="border-surface1 bg-ctp-mantle">
+    <Card className="border-border bg-card">
       <CardHeader>
         <CardTitle style={{ color: colors.text }}>Score Distribution</CardTitle>
       </CardHeader>

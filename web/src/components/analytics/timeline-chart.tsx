@@ -43,7 +43,7 @@ function formatWeekLabel(dateStr: string): string {
 export function TimelineChart({ applications }: TimelineChartProps) {
   if (applications.length === 0) {
     return (
-      <Card className="border-surface1 bg-ctp-mantle">
+      <Card className="border-border bg-card">
         <CardHeader>
           <CardTitle style={{ color: colors.text }}>Applications Over Time</CardTitle>
         </CardHeader>
@@ -91,7 +91,7 @@ export function TimelineChart({ applications }: TimelineChartProps) {
   });
 
   return (
-    <Card className="border-surface1 bg-ctp-mantle">
+    <Card className="border-border bg-card">
       <CardHeader>
         <CardTitle style={{ color: colors.text }}>Applications Over Time</CardTitle>
       </CardHeader>

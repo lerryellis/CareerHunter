@@ -1,33 +1,42 @@
 import { ApplicationStatus, Archetype } from '@/types/database';
 
-// Catppuccin Mocha palette (from Go TUI catppuccin.go)
+// Light "professional/functional" palette (slate + blue). Key names are
+// kept identical to the previous Catppuccin Mocha dark palette so every
+// call site (style={{ color: colors.text }}, etc.) keeps working
+// unchanged — only the values moved from dark-appropriate to
+// light-appropriate. Roughly: base/mantle/surface* go from dark
+// backgrounds to light ones; text/subtext/overlay go from light
+// (readable-on-dark) to dark (readable-on-light); accent hues shift from
+// pastel (Catppuccin, tuned for dark backgrounds) to saturated Tailwind
+// ~600-tier shades (legible as text/icons on white and on their own
+// `${color}20` tinted badge backgrounds).
 export const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  crust: '#11111b',
-  surface0: '#313244',
-  surface1: '#45475a',
-  surface2: '#585b70',
-  overlay0: '#6c7086',
-  overlay1: '#7f849c',
-  overlay2: '#9399b2',
-  subtext0: '#a6adc8',
-  subtext1: '#bac2de',
-  text: '#cdd6f4',
-  lavender: '#b4befe',
-  blue: '#89b4fa',
-  sapphire: '#74c7ec',
-  sky: '#89dceb',
-  teal: '#94e2d5',
-  green: '#a6e3a1',
-  yellow: '#f9e2af',
-  peach: '#fab387',
-  maroon: '#eba0ac',
-  red: '#f38ba8',
-  mauve: '#cba6f7',
-  pink: '#f5c2e7',
-  flamingo: '#f2cdcd',
-  rosewater: '#f5e0dc',
+  base: '#f8fafc', // slate-50 — page background
+  mantle: '#ffffff', // white — card/surface background
+  crust: '#ffffff', // white — contrasting text on saturated accent buttons
+  surface0: '#f1f5f9', // slate-100 — input/component background
+  surface1: '#e2e8f0', // slate-200 — borders/dividers
+  surface2: '#cbd5e1', // slate-300 — stronger borders/hover states
+  overlay0: '#94a3b8', // slate-400 — dim icons/placeholder text
+  overlay1: '#64748b', // slate-500 — secondary/muted text
+  overlay2: '#475569', // slate-600
+  subtext0: '#475569', // slate-600 — secondary body text
+  subtext1: '#334155', // slate-700
+  text: '#0f172a', // slate-900 — primary text
+  lavender: '#6366f1', // indigo-500
+  blue: '#2563eb', // blue-600
+  sapphire: '#0284c7', // sky-600
+  sky: '#0ea5e9', // sky-500
+  teal: '#0d9488', // teal-600
+  green: '#16a34a', // green-600
+  yellow: '#ca8a04', // yellow-600
+  peach: '#ea580c', // orange-600
+  maroon: '#b91c1c', // red-700
+  red: '#dc2626', // red-600
+  mauve: '#9333ea', // purple-600
+  pink: '#db2777', // pink-600
+  flamingo: '#e11d48', // rose-600
+  rosewater: '#f43f5e', // rose-500
 } as const;
 
 // Status colors (matching theme.go StatusColor)

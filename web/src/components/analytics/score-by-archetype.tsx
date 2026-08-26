@@ -24,7 +24,7 @@ export function ScoreByArchetype({ applications }: ScoreByArchetypeProps) {
 
   if (scored.length === 0) {
     return (
-      <Card className="border-surface1 bg-ctp-mantle">
+      <Card className="border-border bg-card">
         <CardHeader>
           <CardTitle style={{ color: colors.text }}>Average Score by Archetype</CardTitle>
         </CardHeader>
@@ -61,7 +61,7 @@ export function ScoreByArchetype({ applications }: ScoreByArchetypeProps) {
     .sort((a, b) => b.avg - a.avg);
 
   return (
-    <Card className="border-surface1 bg-ctp-mantle">
+    <Card className="border-border bg-card">
       <CardHeader>
         <CardTitle style={{ color: colors.text }}>Average Score by Archetype</CardTitle>
       </CardHeader>

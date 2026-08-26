@@ -20,7 +20,7 @@ const UNCLASSIFIED_COLOR = colors.overlay0;
 export function ArchetypeDonut({ applications }: ArchetypeDonutProps) {
   if (applications.length === 0) {
     return (
-      <Card className="border-surface1 bg-ctp-mantle">
+      <Card className="border-border bg-card">
         <CardHeader>
           <CardTitle style={{ color: colors.text }}>Archetype Breakdown</CardTitle>
         </CardHeader>
@@ -52,7 +52,7 @@ export function ArchetypeDonut({ applications }: ArchetypeDonutProps) {
   }
 
   return (
-    <Card className="border-surface1 bg-ctp-mantle">
+    <Card className="border-border bg-card">
       <CardHeader>
         <CardTitle style={{ color: colors.text }}>Archetype Breakdown</CardTitle>
       </CardHeader>

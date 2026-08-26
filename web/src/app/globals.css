@@ -77,64 +77,66 @@
 }
 
 /*
-  Catppuccin Mocha dark theme as default.
-  We apply dark-by-default by setting variables on :root directly.
+  Light "professional/functional" theme as default (slate + blue),
+  matching src/lib/constants.ts's `colors` palette used for inline
+  styles throughout the app. There is no separate dark variant — this
+  is the only palette, set unconditionally on :root.
 */
 :root {
   /* Core */
-  --background: #1e1e2e;
-  --foreground: #cdd6f4;
+  --background: #f8fafc;
+  --foreground: #0f172a;
 
   /* Card */
-  --card: #181825;
-  --card-foreground: #cdd6f4;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
 
   /* Popover */
-  --popover: #181825;
-  --popover-foreground: #cdd6f4;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
 
-  /* Primary — Catppuccin Blue */
-  --primary: #89b4fa;
-  --primary-foreground: #1e1e2e;
+  /* Primary — Blue */
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
 
-  /* Secondary — Surface0 */
-  --secondary: #313244;
-  --secondary-foreground: #cdd6f4;
+  /* Secondary — Slate 100 */
+  --secondary: #f1f5f9;
+  --secondary-foreground: #0f172a;
 
-  /* Muted — Surface0 */
-  --muted: #313244;
-  --muted-foreground: #a6adc8;
+  /* Muted — Slate 100 */
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
 
-  /* Accent — Mauve */
-  --accent: #cba6f7;
-  --accent-foreground: #1e1e2e;
+  /* Accent — Purple */
+  --accent: #9333ea;
+  --accent-foreground: #ffffff;
 
   /* Destructive — Red */
-  --destructive: #f38ba8;
+  --destructive: #dc2626;
 
   /* Border / Input / Ring */
-  --border: #45475a;
-  --input: #45475a;
-  --ring: #89b4fa;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #2563eb;
 
-  /* Charts — Catppuccin palette */
-  --chart-1: #89b4fa;
-  --chart-2: #a6e3a1;
-  --chart-3: #f9e2af;
-  --chart-4: #cba6f7;
-  --chart-5: #f38ba8;
+  /* Charts */
+  --chart-1: #2563eb;
+  --chart-2: #16a34a;
+  --chart-3: #ca8a04;
+  --chart-4: #9333ea;
+  --chart-5: #dc2626;
 
   --radius: 0.625rem;
 
   /* Sidebar */
-  --sidebar: #181825;
-  --sidebar-foreground: #cdd6f4;
-  --sidebar-primary: #89b4fa;
-  --sidebar-primary-foreground: #1e1e2e;
-  --sidebar-accent: #313244;
-  --sidebar-accent-foreground: #cdd6f4;
-  --sidebar-border: #45475a;
-  --sidebar-ring: #89b4fa;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0f172a;
+  --sidebar-primary: #2563eb;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f1f5f9;
+  --sidebar-accent-foreground: #0f172a;
+  --sidebar-border: #e2e8f0;
+  --sidebar-ring: #2563eb;
 }
 
 @layer base {
