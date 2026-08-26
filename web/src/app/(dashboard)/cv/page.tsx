@@ -247,11 +247,28 @@ export default function CvPage() {
     }
   }
 
-  function handleUseTailored() {
-    setContent(tailoredContent);
+  async function handleUseTailored() {
+    const newContent = tailoredContent;
+    setContent(newContent);
     setTailoredContent('');
     setTailorResult(null);
-    showToast('Tailored CV applied. Save to keep changes.', 'success');
+
+    // "Apply" should mean applied — persist immediately instead of leaving
+    // it as an in-memory-only change the user has to remember to save.
+    setIsSaving(true);
+    try {
+      const res = await fetch('/api/cv', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: newContent }),
+      });
+      if (!res.ok) throw new Error('Failed to save');
+      showToast('Tailored CV applied and saved.', 'success');
+    } catch {
+      showToast('Applied the tailored version, but failed to save it — click Save to retry.', 'error');
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   return (
@@ -533,7 +550,7 @@ export default function CvPage() {
                 <li><strong style={{ color: colors.text }}>Upload PDF</strong> — imports text from your existing CV</li>
                 <li><strong style={{ color: colors.text }}>Tailor</strong> — paste a job description, and your CV gets keywords injected + summary rewritten</li>
                 <li><strong style={{ color: colors.text }}>Download</strong> — opens a styled HTML page, click &quot;Save as PDF&quot; in your browser</li>
-                <li><strong style={{ color: colors.text }}>Use Tailored</strong> — applies the tailored version as your main CV</li>
+                <li><strong style={{ color: colors.text }}>Use Tailored</strong> — replaces and saves your main CV with the tailored version immediately</li>
               </ul>
             </CardContent>
           </Card>
