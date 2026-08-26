@@ -16,3 +16,26 @@ export async function requireUser() {
 
   return { user, supabase };
 }
+
+function adminEmails(): string[] {
+  return (process.env.ADMIN_EMAILS ?? '')
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+export function isAdminEmail(email: string | null | undefined): boolean {
+  if (!email) return false;
+  return adminEmails().includes(email.toLowerCase());
+}
+
+/**
+ * Like requireUser(), but also confirms the caller's email is on the
+ * ADMIN_EMAILS allowlist. `isAdmin` is false for any non-allowlisted user
+ * (including anonymous) — callers should return 403 in that case.
+ */
+export async function requireAdmin() {
+  const { user, supabase } = await requireUser();
+  const isAdmin = isAdminEmail(user?.email);
+  return { user, supabase, isAdmin };
+}
