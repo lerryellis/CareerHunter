@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { callAi } from '@/lib/ai';
 import { requireUser } from '@/lib/auth';
+import { DEFAULT_CV_TEMPLATE_SKELETON } from '@/lib/cv-template';
 
 export const maxDuration = 30;
 
@@ -75,14 +76,18 @@ TASK ELABORATION (expand real experience that matches the JD, in detail):
 - Prefer elaborating what's real over reaching for a weak/generic match.
 
 ATS COMPLIANCE (formatting an ATS parser can actually read):
-- Plain markdown only: standard headings (##), simple "- " bullets, no tables, no multi-column layout, no images/icons, no text boxes.
-- Use standard, literal section headers an ATS expects: "Professional Summary", "Work Experience", "Education", "Skills", "Certifications" — don't get clever or rename them.
+- Plain markdown only: standard headings (# / ##), simple "- " bullets, no tables, no multi-column layout, no images/icons, no text boxes.
 - Dates and job titles on their own line in a consistent, parseable format (e.g. "Job Title — Company (Start – End)").
 - Spell out acronyms at least once where the JD uses the long form, and vice versa (e.g. "Search Engine Optimization (SEO)"), so keyword matching hits either way.
 - Keywords must appear woven naturally into bullets/summary, not just dumped in a list — ATS relevance scoring and human reviewers both penalize keyword-stuffed lists.
 - Every experience bullet should start with a strong action verb and, where the source CV has the underlying data, quantify impact (%, $, time, scale). Don't add numbers that aren't already there.
 - NEVER use ATS/recruiter clichés: "results-driven", "detail-oriented", "team player", "hard worker", "go-getter", "synergy", "think outside the box". Rewrite these into concrete, specific phrasing grounded in the CV's actual content.
 - No photos, graphics, or special characters/symbols that can break ATS parsers (avoid non-standard bullet glyphs, emoji, etc.).
+
+DEFAULT STRUCTURE (use this section skeleton unless the candidate's existing CV already follows a clearly better structure for their situation):
+${DEFAULT_CV_TEMPLATE_SKELETON}
+
+This is a skeleton, not a script — reorganize the candidate's real content into these sections and this order, using their actual wording and facts. Omit any section (Selected Projects, Certifications, Leadership & Additional Information) that doesn't apply to this candidate rather than inventing content to fill it. Use standard literal section titles as shown ("Professional Summary", "Core Competencies", "Professional Experience", "Education", etc.) — don't get clever or rename them.
 
 Respond with ONLY valid JSON, no markdown fences, no commentary: {"tailoredCv": "<full markdown CV>", "changes": ["<short bullet describing one specific change>", ...]}`;
 
