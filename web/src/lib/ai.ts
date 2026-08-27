@@ -70,7 +70,7 @@ const PROVIDERS: Provider[] = [
     call: (apiKey, sys, user) =>
       callOpenAiCompatible(
         'https://api.groq.com/openai/v1/chat/completions',
-        'llama-3.3-70b-versatile',
+        'openai/gpt-oss-120b',
         apiKey,
         sys,
         user
@@ -81,7 +81,9 @@ const PROVIDERS: Provider[] = [
     envVar: 'GEMINI_API_KEY',
     call: async (apiKey, sys, user) => {
       const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+        // "-latest" alias deliberately, so this doesn't go stale again as
+        // Google retires dated model snapshots.
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${apiKey}`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -111,7 +113,7 @@ const PROVIDERS: Provider[] = [
     call: (apiKey, sys, user) =>
       callOpenAiCompatible(
         'https://openrouter.ai/api/v1/chat/completions',
-        'meta-llama/llama-3.3-70b-instruct:free',
+        'minimax/minimax-m3:free',
         apiKey,
         sys,
         user,
@@ -127,7 +129,7 @@ const PROVIDERS: Provider[] = [
     call: (apiKey, sys, user) =>
       callOpenAiCompatible(
         'https://api.cerebras.ai/v1/chat/completions',
-        'llama-3.3-70b',
+        'gpt-oss-120b',
         apiKey,
         sys,
         user
